@@ -15,10 +15,10 @@ URL_SERVIDOR = (
     "estudiantes/imel/g03/recibir_datos.php"
 )
 
-# Durante las pruebas usamos 10 segundos.
-# Para la configuracion final del laboratorio:
-# INTERVALO = 600
-INTERVALO = 10
+# Intervalo de consolidacion hacia la nube: 600 s (10 minutos),
+# segun la consigna del laboratorio.
+# Durante las pruebas se uso 10 s (para pruebas rapidas, usar INTERVALO = 10).
+INTERVALO = 600
 
 TAMANO_LOTE = 500
 
@@ -222,7 +222,7 @@ def enviar_lote(muestras):
 
 # SINCRONIZACION
 
-def sincronizar():
+def sincronizar_lote():
 
     muestras = obtener_muestras_pendientes()
 
@@ -232,7 +232,7 @@ def sincronizar():
             "Sin muestras pendientes para enviar."
         )
 
-        return
+        return False
 
     primero = muestras[0]["id"]
     ultimo = muestras[-1]["id"]
@@ -284,6 +284,18 @@ def sincronizar():
         "========================================"
     )
 
+    return True
+
+
+def sincronizar():
+
+    # Con un intervalo de 600 s se acumulan muchas muestras:
+    # se envian lotes de TAMANO_LOTE hasta vaciar los pendientes.
+
+    while sincronizar_lote():
+        pass
+
+
 # MAIN
 
 def main():
@@ -310,7 +322,7 @@ def main():
     )
 
     print(
-        f"Intervalo de prueba: {INTERVALO} s"
+        f"Intervalo de sincronizacion: {INTERVALO} s"
     )
 
     print()
